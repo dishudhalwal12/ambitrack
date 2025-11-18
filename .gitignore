@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+src/download (3).zip
 
 # debug
 npm-debug.log*
