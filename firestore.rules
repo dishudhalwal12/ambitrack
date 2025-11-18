@@ -1,0 +1,84 @@
+/**
+ * @fileoverview Firestore Security Rules for AmbiTrack.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for most data. Each user has full control over their own data, and no access to others' data. The Virtual Library is an exception, allowing public read access to foster a sense of community.
+ *
+ * Data Structure:
+ * - /users/{userId}: Private user profile information.
+ * - /users/{userId}/...: Nested collections for goals, habits, etc., all private to the user.
+ * - /virtualLibrary/{userId}: Publicly readable documents representing a user's presence in the study hall.
+ *
+ * Key Security Decisions:
+ * - Only authenticated users can access data.
+ * - Users can only write to their own data subspaces.
+ * - The virtual library is world-readable to authenticated users but write-restricted to the document owner.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Default deny all reads and writes unless explicitly allowed.
+     * @path /{document=**}
+     */
+    match /{document=**} {
+        allow read, write: if false;
+    }
+
+    /**
+     * @description Manages user profiles.
+     * @path /users/{userId}
+     * @allow (create) if the user is creating their own profile.
+     * @allow (get, update, delete) if the user is the owner.
+     */
+    match /users/{userId} {
+      allow get, update, delete: if isOwner(userId);
+      allow create: if isOwner(userId);
+    }
+
+    /**
+     * @description Manages user goals and their progress.
+     * @path /users/{userId}/goals/{goalId=**}
+     */
+    match /users/{userId}/goals/{goalId=**} {
+       allow read, write: if isOwner(userId);
+    }
+
+    /**
+     * @description Manages user habits and their completions.
+     * @path /users/{userId}/habits/{habitId=**}
+     */
+    match /users/{userId}/habits/{habitId=**} {
+       allow read, write: if isOwner(userId);
+    }
+
+    /**
+     * @description Manages completions for all habits.
+     * @path /users/{userId}/habitCompletions/{completionId}
+     */
+    match /users/{userId}/habitCompletions/{completionId=**} {
+        allow read, write: if isOwner(userId);
+    }
+    
+    /**
+     * @description Manages real-time presence in the Virtual Library.
+     * @path /virtualLibrary/{userId}
+     * @allow (list, get) for any signed-in user to see who is studying.
+     * @allow (create, update, delete) only for the user who owns the document.
+     */
+    match /virtualLibrary/{userId} {
+      allow list, get: if isSignedIn();
+      allow create, update, delete: if isOwner(userId);
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+  }
+}

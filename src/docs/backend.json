@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the AmbiTrack application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "course": {
+          "type": "string",
+          "description": "The exam course the user is preparing for.",
+          "enum": ["UPSC", "IIT-JEE", "NEET"]
+        },
+        "badges": {
+            "type": "object",
+            "description": "A collection of badges earned by the user.",
+            "properties": {
+                "brahma_muhurta": { "$ref": "#/backend/entities/BadgeInfo" },
+                "tapasya": { "$ref": "#/backend/entities/BadgeInfo" },
+                "ziddi": { "$ref": "#/backend/entities/BadgeInfo" },
+                "the_sniper": { "$ref": "#/backend/entities/BadgeInfo" },
+                "syllabus_eater": { "$ref": "#/backend/entities/BadgeInfo" },
+                "no_sunday": { "$ref": "#/backend/entities/BadgeInfo" },
+                "night_owl": { "$ref": "#/backend/entities/BadgeInfo" },
+                "krishnas_scholar": { "$ref": "#/backend/entities/BadgeInfo" }
+            }
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "course"
+      ]
+    },
+    "BadgeInfo": {
+        "title": "Badge Information",
+        "type": "object",
+        "description": "Stores status of a user's badge, including earned status and progress.",
+        "properties": {
+            "earned": { "type": "boolean" },
+            "earnedAt": { "type": "string", "format": "date-time" },
+            "currentStreak": { "type": "number" },
+            "level": { "type": "number" }
+        },
+        "required": ["earned"]
+    },
+    "Goal": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Goal",
+      "type": "object",
+      "description": "Represents a user's goal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the goal entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Goal)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the goal."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the goal."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the goal.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Target end date of the goal.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the goal. (e.g., 'Active', 'Completed', 'On Hold')"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "startDate",
+        "endDate",
+        "status"
+      ]
+    },
+    "Habit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Habit",
+      "type": "object",
+      "description": "Represents a user's habit.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the habit entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Habit)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the habit."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the habit."
+        },
+        "frequency": {
+          "type": "string",
+          "description": "Frequency of the habit (e.g., 'Daily', 'Weekly', 'Monthly')."
+        },
+        "time": {
+          "type": "string",
+          "description": "Scheduled time for the habit (e.g., '08:00', '18:30')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the habit.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the habit.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "description",
+        "frequency",
+        "time",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "Progress": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Progress",
+      "type": "object",
+      "description": "Represents the progress of a goal or habit.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the progress entity."
+        },
+        "goalId": {
+          "type": "string",
+          "description": "Reference to Goal. (Relationship: Goal 1:N Progress)"
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Reference to Habit. (Relationship: Habit 1:N Progress). Nullable if progress is only associated with a goal."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the progress entry.",
+          "format": "date-time"
+        },
+        "value": {
+          "type": "number",
+          "description": "Numerical value representing the progress."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes about the progress."
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "value"
+      ]
+    },
+    "VirtualLibraryUser": {
+      "title": "Virtual Library User",
+      "type": "object",
+      "description": "Represents a user's presence in the virtual library.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "course": {
+          "type": "string",
+          "description": "The exam course the user is preparing for."
+        },
+        "status": {
+          "type": "string",
+          "description": "The user's current status.",
+          "enum": ["focusing", "away"]
+        }
+      },
+      "required": ["name", "course", "status"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles, with path-based ownership for private user data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/goals/{goalId}",
+        "definition": {
+          "entityName": "Goal",
+          "schema": {
+            "$ref": "#/backend/entities/Goal"
+          },
+          "description": "Stores user goals, with path-based ownership. This path enables authorization independence, as access control is determined by the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            },
+            {
+              "name": "goalId",
+              "description": "The unique identifier of the goal."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habits/{habitId}",
+        "definition": {
+          "entityName": "Habit",
+          "schema": {
+            "$ref": "#/backend/entities/Habit"
+          },
+          "description": "Stores user habits, with path-based ownership for private user data. This path enables authorization independence, as access control is determined by the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            },
+            {
+              "name": "habitId",
+              "description": "The unique identifier of the habit."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/goals/{goalId}/progress/{progressId}",
+        "definition": {
+          "entityName": "Progress",
+          "schema": {
+            "$ref": "#/backend/entities/Progress"
+          },
+          "description": "Stores progress entries for each goal, with path-based ownership.  This path enables authorization independence, as access control is determined by the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            },
+            {
+              "name": "goalId",
+              "description": "The unique identifier of the goal."
+            },
+            {
+              "name": "progressId",
+              "description": "The unique identifier of the progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/habits/{habitId}/progress/{progressId}",
+        "definition": {
+          "entityName": "Progress",
+          "schema": {
+            "$ref": "#/backend/entities/Progress"
+          },
+          "description": "Stores progress entries for each habit, with path-based ownership. This path enables authorization independence, as access control is determined by the path itself.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            },
+            {
+              "name": "habitId",
+              "description": "The unique identifier of the habit."
+            },
+            {
+              "name": "progressId",
+              "description": "The unique identifier of the progress entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/virtualLibrary/{userId}",
+        "definition": {
+          "entityName": "VirtualLibraryUser",
+          "schema": {
+            "$ref": "#/backend/entities/VirtualLibraryUser"
+          },
+          "description": "Stores the real-time presence of users in the virtual library. Document ID is the user's UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to the Firebase Auth UID."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure secure and scalable data management for the AmbiTrack application. It is structured around user-owned data, with path-based ownership for `goals`, `habits`, and `progress`. This approach simplifies security rules and provides atomic operations. Authorization Independence is achieved through the path-based ownership. The structure avoids using `get()` calls in the security rules, thus enabling robust transactions and batch operations. QAPs (Rules are not Filters) are also supported, as the path structure allows for efficient list operations based on the user ID without needing complex filtering within the rules themselves. Segregation is used to separate data based on ownership (`/users/{userId}/...`). Explicit state modeling is employed using the `status` field in the `Goal` entity."
+  }
+}
